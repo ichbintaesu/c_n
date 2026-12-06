@@ -1,0 +1,108 @@
+---
+import { Header, Footer } from '../components/page-components';
+import { site } from '../config';
+import { createHash } from 'node:crypto';
+import { categoryLabel, getIndexableSummaries } from '../lib/articles';
+import { articleHref, articleImageHref, articleStructuredData, serializeJsonLd, siteStructuredData } from '../lib/seo';
+import type { ArticleSummary } from '../lib/types';
+import { default as themeScript } from '../scripts/theme.ts?raw';
+import '../styles/global.css';
+interface Props {
+  title?: string;
+  description?: string;
+  active?: string;
+  noindex?: boolean;
+  article?: ArticleSummary;
+  collection?: boolean;
+  structuredData?: Record<string, unknown>[];
+  previous?: string;
+  next?: string;
+}
+const { title, description = site.description, active = '', noindex = false, article, collection = false, structuredData = [], previous = '', next = '' } = Astro.props;
+const pageTitle = title ? title + ' — ' + site.name : site.name + ' — 技術ニュース';
+const origin = new URL('/', Astro.site);
+const canonical = new URL(Astro.url.pathname, origin);
+const indexable = !noindex && (await getIndexableSummaries()).length > 0;
+const image = new URL(article ? articleImageHref(article.id) : '/og/site.png', origin);
+if (article) image.searchParams.set('v', String(Date.parse(article.modifiedAt)));
+const imageAlt = article?.title ?? site.name + ' — 技術ニュース';
+const jsonLd = serializeJsonLd({
+  '@context': 'https://schema.org',
+  '@graph': [
+    ...siteStructuredData(origin),
+    {
+      '@type': collection ? 'CollectionPage' : 'WebPage',
+      '@id': canonical.href + '#webpage',
+      url: canonical.href,
+      name: pageTitle,
+      description,
+      inLanguage: site.language,
+      isPartOf: { '@id': new URL('/#website', origin).href },
+      ...(article ? { mainEntity: { '@id': new URL(articleHref(article.id), origin).href + '#article' } }
+        : collection ? { mainEntity: { '@id': canonical.href + '#articles' } } : {}),
+    },
+    ...(article ? [articleStructuredData(article, origin)] : []),
+    ...structuredData,
+  ],
+});
+for (const script of [themeScript, jsonLd]) {
+  Astro.csp?.insertScriptHash(`sha256-${createHash('sha256').update(script).digest('base64')}`);
+}
+---
+<!doctype html>
+<html lang={site.language}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#181818" media="(prefers-color-scheme: dark)" />
+    <meta name="description" content={description} />
+    <meta name="color-scheme" content="light dark" />
+    <script is:inline set:html={themeScript}></script>
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta name="robots" content={indexable ? 'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1' : 'noindex,follow'} />
+    <title>{pageTitle}</title>
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/brand/icon-48.png" type="image/png" sizes="48x48" />
+    <link rel="apple-touch-icon" href="/brand/icon-180.png" sizes="180x180" />
+    <link rel="alternate" type="application/rss+xml" title={site.name} href="/rss.xml" />
+    {previous && <link rel="prev" href={new URL(previous, origin)} />}
+    {next && <link rel="next" href={new URL(next, origin)} />}
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={article ? 'article' : 'website'} />
+    <meta property="og:locale" content="ja_JP" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:image" content={image} />
+    {image.protocol === 'https:' && <meta property="og:image:secure_url" content={image} />}
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={imageAlt} />
+    {article && <>
+      <meta property="article:published_time" content={article.publishedAt} />
+      <meta property="article:modified_time" content={article.modifiedAt} />
+      <meta property="article:author" content={new URL('/about/#editorial', origin)} />
+      <meta property="article:section" content={categoryLabel(article.category)} />
+      {article.tags.map((tag) => <meta property="article:tag" content={tag} />)}
+    </>}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={image} />
+    <meta name="twitter:image:alt" content={imageAlt} />
+    <script is:inline type="application/ld+json" set:html={jsonLd}></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">本文へスキップ</a>
+    <Header active={active} />
+    <slot />
+    <Footer />
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script>
+      import '../scripts/public';
+    </script>
+  </body>
+</html>

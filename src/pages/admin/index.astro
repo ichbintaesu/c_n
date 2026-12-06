@@ -1,0 +1,28 @@
+---
+import { default as Layout } from '../../layouts/Layout.astro';
+import { AdminApp } from '../../components/admin/AdminApp';
+import { getArticles } from '../../lib/articles';
+import type { AdminArticle } from '../../lib/types';
+import '../../styles/admin.css';
+const articles = await getArticles();
+const initialArticles: AdminArticle[] = articles.filter((article) => article.data.sample).map((article) => ({
+  id: article.id,
+  slug: article.id,
+  title: article.data.title,
+  description: article.data.description,
+  category: article.data.category,
+  tags: article.data.tags,
+  content_markdown: article.body ?? '',
+  status: 'published',
+  published_at: article.data.publishedAt.toISOString(),
+  updated_at: new Date(Math.max(article.data.publishedAt.getTime(), article.data.modifiedAt?.getTime() ?? 0)).toISOString(),
+  reading_minutes: article.data.readingMinutes,
+  sort_order: article.data.order,
+}));
+---
+<Layout title="編集室" noindex>
+  <main id="main" class="admin-container">
+    <AdminApp initialArticles={initialArticles} client:only="react"><p class="admin-loading" slot="fallback">編集室を読み込んでいます…</p></AdminApp>
+    <noscript><p class="inline-note">管理画面を使用するにはJavaScriptを有効にしてください。</p></noscript>
+  </main>
+</Layout>

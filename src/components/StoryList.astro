@@ -1,0 +1,28 @@
+---
+import { Icon } from './index';
+import { categoryLabel, formatDate } from '../lib/articles';
+import type { ArticleSummary } from '../lib/types';
+import { articleHref } from '../lib/seo';
+interface Props {
+  articles: ArticleSummary[];
+  start?: number;
+  filterable?: boolean;
+  responsive?: boolean;
+}
+const { articles, start = 0, filterable = false, responsive = false } = Astro.props;
+---
+<div class="story-feed" data-story-graph>
+  <svg class="story-graph" data-story-graph-canvas xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg>
+  <ol class="story-list" start={start + 1} data-feed-list={responsive ? '' : undefined}>
+    {articles.map((article) => (
+      <li class="story-row" data-article-id={article.id} data-search={filterable ? (article.title + ' ' + article.description + ' ' + article.tags.join(' ') + ' ' + categoryLabel(article.category)).toLocaleLowerCase('ja-JP') : undefined} data-category={article.category}>
+        <div class="story-content">
+          <h2><a href={articleHref(article.id)}>{article.title}</a></h2>
+          <p class="story-description">{article.description}</p>
+          <div class="story-meta"><a class="category-link" href={'/topics/' + article.category + '/'}>{categoryLabel(article.category)}</a><span class="meta-dot">·</span><time datetime={article.publishedAt}>{formatDate(article.publishedAt)}</time><span class="meta-dot">·</span><span class="reading-time" title="読む時間の目安">約{article.readingMinutes}分</span></div>
+        </div>
+        <button type="button" class="bookmark-button" data-bookmark={article.id} aria-label={'「' + article.title + '」を保存'} aria-pressed="false" title="あとで読む"><Icon name="bookmark" size={17} /></button>
+      </li>
+    ))}
+  </ol>
+</div>

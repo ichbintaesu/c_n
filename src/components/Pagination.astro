@@ -1,0 +1,17 @@
+---
+import { Icon } from './index';
+import { pageHref } from '../lib/pagination';
+interface Props {
+  current: number;
+  total: number;
+  base?: string;
+}
+const { current, total, base = '' } = Astro.props;
+---
+{total > 1 && <nav class="pagination" aria-label="記事のページ">
+  <span class="pagination-caption" aria-live="polite" aria-atomic="true">{current} / {total} ページ</span>
+  <div class="pagination-links">
+    <a class="previous-page" href={pageHref(Math.max(1, current - 1), base)} rel="prev" hidden={current <= 1}><Icon name="chevron" size={15} />前のページ</a>
+    <a class="next-page" href={pageHref(Math.min(total, current + 1), base)} rel="next" hidden={current >= total}>次のページ<Icon name="arrow" size={15} /></a>
+  </div>
+</nav>}

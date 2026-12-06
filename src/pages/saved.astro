@@ -1,0 +1,16 @@
+---
+import { default as Layout } from '../layouts/Layout.astro';
+import { default as StoryList } from '../components/StoryList.astro';
+import { Icon } from '../components';
+import { getSummaries } from '../lib/articles';
+const articles = await getSummaries();
+---
+<Layout title="保存した記事" active="saved" noindex>
+  <main id="main" class="page-container">
+    <div class="section-header"><div><h1>保存した記事</h1><p id="saved-caption">このブラウザーに保存した記事</p></div></div>
+    <div data-saved-list><StoryList articles={articles} /></div>
+    <div id="saved-empty" class="empty-state"><h2>保存した記事はありません。</h2><p>記事のしおりマークで保存できます。保存先はこのブラウザーです。</p><a href="/">記事一覧へ<Icon name="arrow" size={14} /></a></div>
+    <noscript><p class="inline-note">記事の保存にはJavaScriptとブラウザーの保存機能が必要です。</p></noscript>
+  </main>
+</Layout>
+<style>[data-saved-list]:not([data-ready]) { display: none; }</style>

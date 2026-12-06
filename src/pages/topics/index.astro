@@ -1,0 +1,13 @@
+---
+import { default as Layout } from '../../layouts/Layout.astro';
+import { Icon } from '../../components';
+import { categories } from '../../config';
+import { getSummaries } from '../../lib/articles';
+const articles = await getSummaries();
+---
+<Layout title="トピック" description="AI・機械学習、開発、オープンソース、デザイン、プロダクト。関心のあるトピックから技術ニュースを探せます。" active="topics">
+  <main id="main" class="page-container">
+    <div class="section-header"><h1>トピック</h1></div>
+    <div class="topics-grid">{categories.map((category) => <a class="topic-card" href={'/topics/' + category.id + '/'}><div><h2>{category.label}</h2><p>{articles.filter((article) => article.category === category.id).length} 件</p></div><Icon name="arrow" size={15} /></a>)}</div>
+  </main>
+</Layout>

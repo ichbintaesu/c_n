@@ -1,0 +1,7 @@
+---
+import { default as Layout } from '../layouts/Layout.astro';
+import { Icon } from '../components';
+---
+<Layout title="ページが見つかりません" noindex>
+  <main id="main" class="page-container error-page"><span class="error-number">404</span><h1>ページが見つかりません</h1><p>ページが移動したか、URLが異なっている可能性があります。</p><a href="/">記事一覧に戻る<Icon name="arrow" size={15} /></a></main>
+</Layout>

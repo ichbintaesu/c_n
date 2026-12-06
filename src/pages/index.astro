@@ -1,0 +1,7 @@
+---
+import { default as Feed } from '../components/Feed.astro';
+import { getSummaries } from '../lib/articles';
+import { site } from '../config';
+const allArticles = await getSummaries();
+---
+<Feed articles={allArticles.slice(0, site.pageSize)} allArticles={allArticles} title="注目の記事" total={Math.ceil(allArticles.length / site.pageSize)} />

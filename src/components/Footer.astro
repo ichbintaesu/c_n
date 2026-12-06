@@ -1,0 +1,15 @@
+---
+import { site } from '../config';
+---
+<footer class="site-footer">
+  <div class="footer-inner">
+    <span class="footer-name">{site.name}</span>
+    <nav aria-label="フッターナビゲーション">
+      <a href="/about/">{site.name}について</a>
+      <a href="/guidelines/">編集方針</a>
+      <a href="/rss.xml">RSS</a>
+      <a href="/admin/">管理</a>
+    </nav>
+    <p class="copyright">© {new Date().getFullYear()} {site.name}</p>
+  </div>
+</footer>

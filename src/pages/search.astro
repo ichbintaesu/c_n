@@ -1,0 +1,18 @@
+---
+import { default as Layout } from '../layouts/Layout.astro';
+import { default as StoryList } from '../components/StoryList.astro';
+import { Icon } from '../components';
+import { categories } from '../config';
+import { getSummaries } from '../lib/articles';
+const articles = await getSummaries();
+---
+<Layout title="記事を検索" noindex>
+  <main id="main" class="page-container">
+    <div class="section-header"><h1>記事を検索</h1></div>
+    <form class="search-form" data-search-form role="search"><Icon name="search" size={19} /><label for="query" class="sr-only">検索キーワード</label><input id="query" name="q" type="search" placeholder="キーワードで検索…" data-search-input autocomplete="off" /><button type="button" data-search-clear aria-label="検索をクリア"><Icon name="close" size={16} /></button><button type="submit" class="sr-only">検索</button></form>
+    <div class="search-controls"><p id="search-count" role="status">{articles.length} 件の記事</p><label><span class="sr-only">トピックで絞り込み</span><select data-category-select><option value="">すべてのトピック</option>{categories.map((category) => <option value={category.id}>{category.label}</option>)}</select></label></div>
+    <StoryList articles={articles} filterable />
+    <div id="search-empty" class="empty-state" hidden><h2>記事が見つかりませんでした</h2><p>キーワードやトピックの条件を変えてお試しください。</p></div>
+    <noscript><p class="inline-note">検索するにはJavaScriptを有効にしてください。すべての記事は上の一覧からお読みいただけます。</p></noscript>
+  </main>
+</Layout>

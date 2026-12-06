@@ -1,0 +1,49 @@
+---
+import { render } from 'astro:content';
+import { default as Layout } from '../../layouts/Layout.astro';
+import { Icon } from '../../components';
+import { getArticles, categoryLabel, toSummary } from '../../lib/articles';
+import { articleHref, breadcrumbStructuredData } from '../../lib/seo';
+import type { ArticleSummary } from '../../lib/types';
+import { site } from '../../config';
+export async function getStaticPaths() {
+  return (await getArticles()).map((article) => ({ params: { id: article.id }, props: { article } }));
+}
+const { article } = Astro.props;
+const summary = toSummary(article);
+const { Content } = await render(article);
+const articles = await getArticles();
+const index = articles.findIndex((entry) => entry.id === article.id);
+const previous = articles[index - 1];
+const next = articles[index + 1];
+const dateFormatter = new Intl.DateTimeFormat('ja-JP', { timeZone: 'Asia/Tokyo', year: 'numeric', month: 'long', day: 'numeric' });
+const fullDate = dateFormatter.format(article.data.publishedAt);
+const modified = summary.modifiedAt !== summary.publishedAt;
+const relevance = (entry: ArticleSummary) => (entry.category === summary.category ? 2 : 0) + entry.tags.filter((tag) => summary.tags.includes(tag)).length;
+const related = articles.map(toSummary).filter((entry) => entry.id !== article.id && relevance(entry) > 0)
+  .sort((a, b) => relevance(b) - relevance(a) || b.publishedAt.localeCompare(a.publishedAt)).slice(0, 3);
+const breadcrumbs = breadcrumbStructuredData([
+  { name: 'ホーム', path: '/' },
+  { name: categoryLabel(article.data.category), path: '/topics/' + article.data.category + '/' },
+  { name: article.data.title, path: articleHref(article.id) },
+], new URL('/', Astro.site));
+---
+<Layout title={article.data.title} description={article.data.description} article={summary} noindex={article.data.sample} structuredData={[breadcrumbs]}>
+  <main id="main" class="article-shell">
+    <nav class="breadcrumbs" aria-label="パンくずリスト"><a href="/">ホーム</a><Icon name="chevron" size={11} /><a href={'/topics/' + article.data.category + '/'}>{categoryLabel(article.data.category)}</a></nav>
+      <article class="article-body">
+        <header class="article-header">
+          <div class="article-labels"><a class="category-link" href={'/topics/' + article.data.category + '/'}>{categoryLabel(article.data.category)}</a>{article.data.sample && <span class="preview-label">サンプル記事</span>}</div>
+          <h1>{article.data.title}</h1>
+          <p class="article-deck">{article.data.description}</p>
+          <div class="article-byline"><a href="/about/#editorial" rel="author">{site.editorialName}</a><span class="meta-dot">·</span><time datetime={summary.publishedAt}>{fullDate}</time><span class="meta-dot">·</span><span>{article.data.readingMinutes}分で読める</span>{modified && <span class="article-updated">更新：<time datetime={summary.modifiedAt}>{dateFormatter.format(new Date(summary.modifiedAt))}</time></span>}<button class="bookmark-button" data-bookmark={article.id} type="button" aria-label="この記事を保存" aria-pressed="false"><Icon name="bookmark" size={17} /></button></div>
+        </header>
+        <div class="prose"><Content /></div>
+        <div class="article-tags">{article.data.tags.map((tag) => <a href={'/search/?q=' + encodeURIComponent(tag)}>#{tag}</a>)}</div>
+        <div class="article-end"><a href="/">記事一覧に戻る</a><button class="save-article" data-bookmark={article.id} type="button" aria-pressed="false"><Icon name="bookmark" size={15} /><span data-bookmark-label>あとで読む</span></button></div>
+        <p class="comments-closed">コメントは現在受け付けていません。</p>
+        {related.length > 0 && <section class="related-articles" aria-labelledby="related-title"><h2 id="related-title">あわせて読む</h2><ul>{related.map((entry) => <li><a href={articleHref(entry.id)}>{entry.title}</a></li>)}</ul></section>}
+        <nav class="article-navigation" aria-label="前後の記事">{previous ? <a href={articleHref(previous.id)} rel="prev"><span>前の記事</span>{previous.data.title}</a> : <div></div>}{next && <a href={articleHref(next.id)} rel="next"><span>次の記事</span>{next.data.title}</a>}</nav>
+      </article>
+  </main>
+</Layout>

@@ -1,0 +1,22 @@
+---
+import { default as Layout } from '../layouts/Layout.astro';
+import { getSummaries } from '../lib/articles';
+import { site } from '../config';
+const hasSamples = (await getSummaries()).some((article) => article.sample);
+---
+<Layout title={site.name + 'について'} description={'日本語の技術ニュースサイト' + site.name + 'の案内。取り扱うテーマ、記事の探し方、保存機能、RSSについて紹介します。'}>
+  <main id="main" class="page-container">
+    <div class="section-header"><h1>{site.name}について</h1></div>
+    <div class="prose info-content">
+      <p>{site.name}は、開発、AI、オープンソース、デザイン、プロダクトに関する技術情報を日本語で紹介するニュースサイトです。</p>
+      <h2 id="editorial">運営・編集</h2>
+      <p>{site.editorialName}が記事の作成と更新を行います。記事の取り扱いや訂正の考え方は、<a href="/guidelines/">編集方針</a>をご覧ください。</p>
+      <h2>記事を探す</h2>
+      <p>注目の記事、新着順、トピック別の一覧から記事を選べます。検索ではタイトル、概要、タグを対象にキーワードで絞り込めます。</p>
+      <h2>記事を保存する</h2>
+      <p>気になる分野はトピックから。あとで読みたい記事は、しおりマークで保存できます。保存機能に会員登録は必要ありません。保存した記事はお使いのブラウザーに記録されます。</p>
+      <p>RSSにも対応しています。いつものリーダーから、更新を受け取れます。</p>
+      {hasSamples && <p class="inline-note">現在はプレビュー版です。「サンプル記事」と表示された記事は、画面や読み心地を確認するために作成したものです。コメントは受け付けていません。</p>}
+    </div>
+  </main>
+</Layout>

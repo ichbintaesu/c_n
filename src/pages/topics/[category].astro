@@ -1,0 +1,12 @@
+---
+import { default as Feed } from '../../components/Feed.astro';
+import { getSummaries } from '../../lib/articles';
+import { categories, site } from '../../config';
+export function getStaticPaths() {
+  return categories.map((category) => ({ params: { category: category.id }, props: { category } }));
+}
+const { category } = Astro.props;
+const allArticles = await getSummaries();
+const categoryArticles = allArticles.filter((article) => article.category === category.id);
+---
+<Feed articles={categoryArticles.slice(0, site.pageSize)} allArticles={allArticles} title={category.label} active="topics" category={category.id} base={'/topics/' + category.id} total={Math.ceil(categoryArticles.length / site.pageSize)} />

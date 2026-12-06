@@ -1,0 +1,24 @@
+---
+import { site } from '../config';
+import { Icon } from './index';
+interface Props { active?: string; }
+const { active = '' } = Astro.props;
+const links = [
+  { href: '/', label: '注目', id: 'featured' },
+  { href: '/latest/', label: '新着', id: 'latest' },
+  { href: '/topics/', label: 'トピック', id: 'topics' },
+];
+---
+<header class="site-header">
+  <div class="header-inner">
+    <a class="wordmark" href="/" aria-label={site.name + ' ホーム'}>{site.name}</a>
+    <nav class="primary-nav" aria-label="メインナビゲーション">
+      {links.map((link) => <a href={link.href} class:list={{ active: active === link.id }} aria-current={active === link.id ? 'page' : undefined}>{link.label}</a>)}
+    </nav>
+    <div class="header-actions">
+      <a href="/saved/" class:list={['icon-link', { active: active === 'saved' }]} aria-label="保存した記事"><Icon name="bookmark" /><span class="desktop-label">保存</span><span data-saved-count class="saved-count" hidden>0</span></a>
+      <a href="/search/" class="icon-link search-link" aria-label="記事を検索"><Icon name="search" /><span class="desktop-label">検索</span></a>
+      <button class="theme-toggle" data-theme-toggle type="button" aria-label="ダークモード" aria-pressed="false" title="ダークモードに切り替える" hidden><span class="theme-icon-dark"><Icon name="moon" size={16} /></span><span class="theme-icon-light"><Icon name="sun" size={16} /></span></button>
+    </div>
+  </div>
+</header>

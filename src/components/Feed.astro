@@ -1,0 +1,44 @@
+---
+import { default as Layout } from '../layouts/Layout.astro';
+import { default as StoryList } from './StoryList.astro';
+import { default as Pagination } from './Pagination.astro';
+import type { ArticleSummary } from '../lib/types';
+import { categories, site } from '../config';
+import { collectionStructuredData } from '../lib/seo';
+import { pageHref } from '../lib/pagination';
+import { createHash } from 'node:crypto';
+interface Props {
+  articles: ArticleSummary[];
+  allArticles: ArticleSummary[];
+  title: string;
+  active?: string;
+  page?: number;
+  total?: number;
+  base?: string;
+  category?: string;
+}
+const { articles, allArticles, title, active = 'featured', page = 1, total = 1, base = '', category } = Astro.props;
+const relevantArticles = allArticles.filter((article) => !category || article.category === category);
+const latestPublished = relevantArticles.reduce((latest, article) => article.publishedAt > latest ? article.publishedAt : latest, '');
+const date = latestPublished ? new Intl.DateTimeFormat('ja-JP', { timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit', day: '2-digit', weekday: 'short' }).format(new Date(latestPublished)) : '';
+const samplePreview = relevantArticles.length > 0 && relevantArticles.every((article) => article.sample);
+const metadataTitle = page > 1 ? title + '（' + page + 'ページ目）' : active === 'featured' ? '' : title;
+const sectionDescription = categories.find((entry) => entry.id === category)?.description
+  ?? (active === 'latest' ? '開発、AI、オープンソースなどの技術ニュースを公開日時の新しい順に掲載しています。' : site.description);
+const description = page > 1 ? sectionDescription + ' ' + page + 'ページ目の記事一覧。' : sectionDescription;
+const structuredData = collectionStructuredData(articles, (page - 1) * site.pageSize, relevantArticles.length, new URL(Astro.url.pathname, Astro.site));
+const revision = createHash('sha256').update(JSON.stringify(relevantArticles)).digest('hex').slice(0, 16);
+---
+<Layout title={metadataTitle} description={description} active={active} noindex={samplePreview || articles.length === 0} collection structuredData={[structuredData]} previous={page > 1 ? pageHref(page - 1, base) : ''} next={page < total ? pageHref(page + 1, base) : ''}>
+  <main id="main" class="page-container" data-responsive-feed data-feed-base={base} data-feed-start={(page - 1) * site.pageSize} data-feed-total={relevantArticles.length} data-feed-page-size={site.pageSize} data-feed-revision={revision}>
+    <section class="feed-main" aria-labelledby="feed-title">
+      <div class="feed-toolbar">
+        <h1 id="feed-title">{title}</h1>
+        <div class="feed-status">{samplePreview && <span class="preview-label">サンプル</span>}<span>{relevantArticles.length} 件</span>{date && <time datetime={latestPublished}>{date}</time>}</div>
+      </div>
+      <StoryList articles={articles} start={(page - 1) * site.pageSize} responsive />
+      {articles.length === 0 && <div class="empty-state"><h2>記事はまだありません。</h2></div>}
+      <Pagination current={page} total={total} base={base} />
+    </section>
+  </main>
+</Layout>

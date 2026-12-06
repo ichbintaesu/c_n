@@ -1,0 +1,53 @@
+{
+  "name": "commit-news",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "dev": "ASTRO_TELEMETRY_DISABLED=1 astro dev --host 127.0.0.1",
+    "build": "ASTRO_TELEMETRY_DISABLED=1 astro build",
+    "preview": "ASTRO_TELEMETRY_DISABLED=1 astro preview --host 127.0.0.1 --port 4322",
+    "typecheck": "ASTRO_TELEMETRY_DISABLED=1 astro check && tsc --project tsconfig.scripts.json --noEmit",
+    "test": "vitest run",
+    "pretest:e2e": "npm run build",
+    "test:e2e": "playwright test",
+    "collect": "tsx scripts/pipeline.ts",
+    "content:export": "tsx scripts/export-content.ts"
+  },
+  "dependencies": {
+    "@astrojs/markdown-remark": "^7.3.10",
+    "@astrojs/react": "^7.1.9",
+    "@astrojs/rss": "^4.0.15",
+    "@resvg/resvg-js": "^2.6.2",
+    "@supabase/supabase-js": "^2.95.3",
+    "@tailwindcss/vite": "^4.1.18",
+    "@tanstack/query-core": "^5.108.4",
+    "@tanstack/react-query": "^5.90.21",
+    "astro": "^7.4.14",
+    "cheerio": "^1.2.0",
+    "ipaddr.js": "^2.3.0",
+    "openai": "^6.25.0",
+    "oxc-transform-react": "^0.156.0",
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4",
+    "react-markdown": "^10.1.0",
+    "rehype-sanitize": "^6.0.0",
+    "tailwindcss": "^4.1.18",
+    "yaml": "^2.8.2",
+    "zod": "^4.3.6"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.58.2",
+    "@types/node": "^24.10.0",
+    "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.2.3",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3",
+    "vitest": "^4.0.18"
+  }
+}
