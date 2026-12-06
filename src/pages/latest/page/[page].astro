@@ -2,14 +2,9 @@
 import { default as Feed } from '../../../components/Feed.astro';
 import { getSummaries } from '../../../lib/articles';
 import { site } from '../../../config';
-export async function getStaticPaths() {
-  const articles = await getSummaries();
-  return Array.from({ length: Math.max(0, Math.ceil(articles.length / site.pageSize) - 1) }, (_, index) => ({
-    params: { page: String(index + 2) },
-    props: { current: index + 2 },
-  }));
-}
-const { current } = Astro.props;
+const current = Number(Astro.params.page);
+if (!Number.isSafeInteger(current) || String(current) !== Astro.params.page || current < 2) return Astro.rewrite('/404');
 const allArticles = (await getSummaries()).sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
+if (current > Math.ceil(allArticles.length / site.pageSize)) return Astro.rewrite('/404');
 ---
 <Feed articles={allArticles.slice((current - 1) * site.pageSize, current * site.pageSize)} allArticles={allArticles} title="新着記事" active="latest" base="/latest" page={current} total={Math.ceil(allArticles.length / site.pageSize)} />

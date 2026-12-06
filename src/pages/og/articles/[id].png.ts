@@ -1,13 +1,11 @@
-import type { APIRoute, GetStaticPaths, InferGetStaticPropsType } from 'astro';
-import { categoryLabel, getSummaries } from '../../../lib/articles';
+import type { APIRoute } from 'astro';
+import { categoryLabel, getArticleById } from '../../../lib/articles';
 import { renderSocialImage } from '../../../lib/social-images';
 
-export const getStaticPaths = (async () => (await getSummaries())
-  .map((article) => ({ params: { id: article.id }, props: { title: article.title, label: categoryLabel(article.category) } }))) satisfies GetStaticPaths;
-
-type Props = InferGetStaticPropsType<typeof getStaticPaths>;
-
-export const GET: APIRoute<Props> = ({ props }) => new Response(
-  new Uint8Array(renderSocialImage(props.title, props.label)),
-  { headers: { 'Content-Type': 'image/png' } },
-);
+export const GET: APIRoute = async ({ params }) => {
+  const article = await getArticleById(params.id ?? '');
+  if (!article) return new Response(null, { status: 404 });
+  return new Response(new Uint8Array(renderSocialImage(article.data.title, categoryLabel(article.data.category))), {
+    headers: { 'Content-Type': 'image/png', 'Cache-Control': 'no-cache' },
+  });
+};

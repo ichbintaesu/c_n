@@ -2,8 +2,10 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "astro",
   "buildCommand": "npm run build",
-  "outputDirectory": "dist",
   "trailingSlash": true,
+  "crons": [
+    { "path": "/api/cron/ingest/", "schedule": "0 0 * * *" }
+  ],
   "headers": [
     {
       "source": "/(.*)",

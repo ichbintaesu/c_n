@@ -1,6 +1,8 @@
 import type { APIRoute, GetStaticPaths, InferGetStaticPropsType } from 'astro';
 import { renderIcon } from '../../lib/social-images';
 
+export const prerender = true;
+
 export const getStaticPaths = (() => [48, 180, 512].map((size) => ({
   params: { name: 'icon-' + size }, props: { size },
 }))) satisfies GetStaticPaths;

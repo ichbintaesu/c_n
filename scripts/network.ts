@@ -25,12 +25,14 @@ export function validateUrl(input: string): URL {
   return url;
 }
 
-export async function queryHtml(input: string, redirects = 0): Promise<HtmlResponse> {
+export async function queryHtml(input: string, redirects = 0, signal?: AbortSignal): Promise<HtmlResponse> {
   const url = validateUrl(input);
   if (redirects > 3) throw new Error('too_many_redirects');
+  const requestSignal = AbortSignal.any([AbortSignal.timeout(20000), ...(signal ? [signal] : [])]);
   return new Promise((resolve, reject) => {
     const request = get(url, {
       timeout: 20000,
+      signal: requestSignal,
       headers: {
         'User-Agent': 'CommitNews/0.1 (daily article discovery)',
         Accept: 'text/html,application/xhtml+xml',
@@ -53,7 +55,7 @@ export async function queryHtml(input: string, redirects = 0): Promise<HtmlRespo
         response.resume();
         try {
           const next = new URL(response.headers.location, url);
-          resolve(await queryHtml(next.href, redirects + 1));
+          resolve(await queryHtml(next.href, redirects + 1, requestSignal));
         } catch (error) {
           reject(error);
         }
@@ -82,6 +84,6 @@ export async function queryHtml(input: string, redirects = 0): Promise<HtmlRespo
       response.on('error', reject);
     });
     request.on('timeout', () => request.destroy(new Error('source_timeout')));
-    request.on('error', reject);
+    request.on('error', (error) => reject(requestSignal.aborted ? new Error('source_timeout') : error));
   });
 }

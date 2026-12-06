@@ -1,5 +1,6 @@
 import { defineConfig } from 'astro/config';
 import { default as react } from '@astrojs/react';
+import { default as vercel } from '@astrojs/vercel';
 import { default as tailwindcss } from '@tailwindcss/vite';
 import { default as rehypeSanitize } from 'rehype-sanitize';
 import { unified } from '@astrojs/markdown-remark';
@@ -10,11 +11,15 @@ const siteUrl = process.env.PUBLIC_SITE_URL?.trim() || (vercelHostname ? 'https:
 
 export default defineConfig({
   site: resolveSiteUrl(siteUrl, process.env.PUBLIC_CONTENT_MODE === 'live').href,
-  output: 'static',
+  output: 'server',
+  adapter: vercel({
+    maxDuration: 300,
+    includeFiles: ['assets/fonts/NotoSansJP-Regular.ttf', 'assets/fonts/NotoSansJP-SemiBold.ttf'],
+  }),
   trailingSlash: 'always',
   integrations: [react()],
   vite: { plugins: [tailwindcss()] },
-  markdown: { syntaxHighlight: false, processor: unified({ syntaxHighlight: false, rehypePlugins: [rehypeSanitize] }) },
+  markdown: { syntaxHighlight: false, processor: unified({ rehypePlugins: [rehypeSanitize] }) },
   security: {
     csp: {
       scriptDirective: { resources: ["'self'"] },

@@ -54,7 +54,11 @@ export interface Database {
       };
     };
     Views: Record<string, never>;
-    Functions: { is_admin: { Args: Record<string, never>; Returns: boolean } };
+    Functions: {
+      is_admin: { Args: Record<string, never>; Returns: boolean };
+      acquire_ingestion_lease: { Args: { p_token: string; p_scheduled: boolean }; Returns: boolean };
+      release_ingestion_lease: { Args: { p_token: string }; Returns: boolean };
+    };
     Enums: Record<string, never>;
     CompositeTypes: Record<string, never>;
   };
